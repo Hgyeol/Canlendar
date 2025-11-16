@@ -1,0 +1,1007 @@
+body {
+  margin: 0;
+  font-family: Pretendard, sans-serif;
+  background: #f7f7f7;
+}
+
+/* -------------------------------
+   메인 컨테이너 (좌측 사이드바 + 달력)
+-------------------------------- */
+.container {
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+}
+
+/* -------------------------------
+   왼쪽 사이드바 영역
+   - 오늘의 할 일 / 그룹 일정
+-------------------------------- */
+.sidebar {
+  width: 280px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  background: #f4f4f4;
+  border-radius: 20px;
+  margin: 20px;
+  padding: 20px;
+  box-shadow: inset 0 0 5px rgba(0,0,0,0.05);
+  overflow-y: auto;
+  max-height: calc(100vh - 40px); 
+}
+
+/* 각 박스 섹션 (오늘의 할 일, 그룹 일정 등) */
+.sidebar-section {
+  background: #fff;
+  border-radius: 20px;
+  padding: 15px 18px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+}
+
+/* 섹션 제목 스타일 */
+.sidebar-section h3 {
+  font-weight: 700;
+  font-size: 16px;
+  color: #222;
+  margin: 0 0 10px 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* 섹션 제목 앞의 색상 점 */
+.sidebar-section h3::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--dot-color, #ccc); /* Use variable with fallback */
+}
+.sidebar-section:nth-child(1) h3::before { background: #91e57c; } 
+.sidebar-section:nth-child(2) h3::before { background: #8ebdeb; } 
+
+/* 일정(할 일) 항목 스타일 */
+.task {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #f3d3c0;
+  border-radius: 6px;
+  padding: 6px 10px;
+  margin: 6px 0;
+  font-size: 13px;
+  color: #333;
+}
+
+/* D-DAY 항목 스타일 */
+.task.red {
+  /* background: linear-gradient(135deg, #ff6b6b, #ee5a6f); */ /* This was the original background */
+  color: white;
+  font-weight: 500; /* Changed from 600 to 500 */
+  padding: 8px 12px;
+  /* box-shadow: 0 2px 6px rgba(238, 90, 111, 0.3); */ /* Removed shadow */
+}
+
+.task.red strong {
+  margin-right: 8px;
+  font-size: 14px;
+}
+
+.task.red .dday-label {
+  margin-right: 8px;
+}
+
+/* 공통 추가 버튼 스타일 */
+.add-btn {
+  background: #4a6df7;
+  color: white;
+  border: none;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 8px 12px;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 8px;
+}
+.add-btn:hover { background: #3857d9; }
+
+/* -------------------------------
+   메인 달력 영역
+-------------------------------- */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  margin: 20px 30px 20px 0;
+}
+
+/* 달력 상단 헤더 (월 이동, 제목) */
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+/* 월 이동 버튼 묶음 */
+.month-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.arrow {
+  font-size: 28px;
+  cursor: pointer;
+  font-weight: 800;
+  user-select: none;
+}
+.title {
+  font-size: 40px;
+  font-weight: 900;
+}
+
+/* 우측 상단 메뉴 아이콘 */
+.menu {
+  font-size: 30px;
+  cursor: pointer;
+  color: #444;
+}
+
+/* -------------------------------
+   달력 테이블 영역
+-------------------------------- */
+.cal {
+  flex: 1;
+  background: #eaeaea;
+  border-radius: 20px;
+  overflow: hidden;
+  padding: 0;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e0e0e0;
+}
+.cal table {
+  width: 100%;
+  height: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.cal th,
+.cal td {
+  width: calc(100% / 7);
+  height: calc(100% / 6);
+  text-align: center;
+  vertical-align: top;
+  font-weight: 600;
+  background: #f6f6f6;
+  position: relative;
+}
+.cal th {
+  border-bottom: 1px solid #e7e7e7;
+}
+
+/* 요일별 색상 강조 */
+.sunday { color: #e74c3c; }
+.saturday { color: #2980b9; }
+
+/* 날짜 안 일정 표시용 태그 */
+.schedule-tag {
+  display: block;
+  width: 90%;
+  color: #000; /* Changed to black */
+  font-size: 11px;
+  border-radius: 4px;
+  padding: 2px 0;
+  margin: 3px auto 0;
+}
+
+/* 오늘 표시 */
+.cal td.calendar-day.today .date-number::before {
+  content: "";
+  position: absolute;
+  top: 0px;
+  left: 0px;
+  right: 0px;
+  bottom: -1px;
+  border: 1px solid rgba(0,0,0,0.14);
+  border-radius: 12px;
+  pointer-events: none;
+  box-sizing: border-box;
+  background: transparent;
+  z-index: 0;
+}
+
+/* -------------------------------
+   오른쪽 마이페이지 패널
+-------------------------------- */
+.side-panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  transform: translateX(100%);
+  width: 25%;
+  height: 100vh;
+  background: #fff;
+  box-shadow: -2px 0 10px rgba(0, 0, 0, 0.1);
+  transition: transform 0.4s;
+  z-index: 1100;
+  padding: 20px;
+}
+.side-panel.open { transform: translateX(0); }
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.panel-header h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 900;
+}
+
+/* -------------------------------
+   상단 로그인 버튼
+-------------------------------- */
+.login-btn {
+  background: linear-gradient(135deg, #6c8bff, #4a6df7);
+  color: white;
+  border: none;
+  border-radius: 30px;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  box-shadow: 0 4px 10px rgba(74, 109, 247, 0.3);
+  transition: all 0.2s ease;
+}
+.login-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(74, 109, 247, 0.45);
+  background: linear-gradient(135deg, #4a6df7, #3e59d4);
+}
+
+/* -------------------------------
+   전체 오버레이 (패널, 모달 공통)
+-------------------------------- */
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+  z-index: 900;
+}
+.overlay.active {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* -------------------------------
+   일정 추가 모달
+-------------------------------- */
+.modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  width: 400px;
+  background: #ffffff;
+  border-radius: 20px;
+  transform: translate(-50%, -50%) scale(0.9);
+  opacity: 0;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.3);
+  z-index: 1000;
+  padding: 25px;
+  pointer-events: none; 
+}
+.modal.active {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* 모달 상단 제목 / 닫기 버튼 */
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 700;
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+.modal-header button {
+  border: none;
+  background: none;
+  font-size: 18px;
+  cursor: pointer;
+}
+
+/* 카테고리 제목 텍스트 */
+.category-label {
+  font-weight: 600;
+  font-size: 14px;
+  color: #444;
+  margin: 15px 0 10px 5px;
+}
+
+/* 카테고리 선택 그리드 */
+.category-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-around;
+  align-items: flex-start;
+  margin-bottom: 20px;
+}
+.category {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 10px;
+  gap: 6px;
+}
+.circle {
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 22px;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+  position: relative;
+}
+.circle:hover { transform: scale(1.08); }
+.circle.selected {
+  box-shadow: 0 0 0 4px #4a6df7;
+  transform: scale(1.1);
+}
+.circle.selected::after {
+  content: "✓";
+  position: absolute;
+  color: white;
+  font-size: 24px;
+  font-weight: bold;
+}
+.circle.add {
+  background: #e0e0e0;
+  color: #333;
+  font-weight: 700;
+}
+
+/* 일정 입력창 */
+#schedule-desc {
+  display: block;
+  width: 100%;
+  border: none;
+  border-radius: 10px;
+  background: #f5f5f5;
+  padding: 10px;
+  font-size: 14px;
+  margin-bottom: 15px;
+  box-sizing: border-box;
+}
+
+/* 일정 추가 버튼 */
+.add-btn {
+  display: block;
+  width: 100%;
+  background: #4a6df7;
+  color: white;
+  font-weight: 600;
+  border: none;
+  border-radius: 10px;
+  padding: 12px 0;
+  font-size: 15px;
+  cursor: pointer;
+}
+.add-btn:hover { background: #3e59d4; }
+
+/* 모달 배경 오버레이 */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+  z-index: 999;
+}
+.modal-overlay.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* -------------------------------
+   체크리스트 (오늘의 할 일 / 그룹 일정)
+-------------------------------- */
+.task {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #d1ffc5;
+  border-radius: 10px;
+  padding: 8px 12px;
+  margin: 6px 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: #333;
+}
+.task input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #b5b5b5;
+  border-radius: 50%;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.2s ease;
+}
+/* 오늘의 할 일 체크 시 색상 */
+.task.orange input[type="checkbox"]:checked {
+  border-color: #8ebdeb;
+  background-color: #8ebdeb;
+}
+/* 그룹 일정 체크 시 색상 */
+.task input[type="checkbox"]:checked {
+  border-color: #4a6df7;
+  background-color: #4a6df7;
+}
+.task span {
+  flex: 1;
+  outline: none;
+}
+.task.completed span {
+  text-decoration: line-through;
+  color: #aaa;
+}
+.task.orange { background: #d4eaff; }
+.task.blue { background: #c7e2ff; }
+
+/* -------------------------------
+   오른쪽 패널 - 그룹 탭
+-------------------------------- */
+.panel-tabs {
+  display: flex;
+  gap: 8px;
+  margin: 15px 0;
+}
+.tab-btn {
+  flex: 1;
+  background: #f0f0f0;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 10px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 13px;
+}
+.tab-btn:hover {
+  background: #4a6df7;
+  color: #fff;
+}
+.tab-content {
+  display: none;
+  background: #fff;
+  border-radius: 12px;
+  padding: 15px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+}
+.tab-content.active { display: block; }
+.tab-content h3 {
+  margin-top: 0;
+  font-size: 16px;
+  color: #333;
+}
+.tab-content input {
+  display: block;
+  width: 100%;
+  border: none;
+  background: #f3f3f3;
+  border-radius: 8px;
+  padding: 8px;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+.tab-content ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tab-content li {
+  background: #f6f6f6;
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+/* -------------------------------
+   마이페이지 프로필 영역
+-------------------------------- */
+.profile-section {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+.profile-img {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 2px solid #ddd;
+  object-fit: cover;
+}
+.profile-section h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #222;
+}
+.profile-section p {
+  margin: 0;
+  font-size: 13px;
+  color: #666;
+}
+
+/* -------------------------------
+   로그인 전용 페이지
+-------------------------------- */
+.login-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  background: #f4f4f4;
+  font-family: Pretendard, sans-serif;
+}
+
+.login-box {
+  width: 380px;
+  background: #fff;
+  border-radius: 16px;
+  padding: 50px 40px 55px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.05);
+  text-align: center;
+}
+
+.login-box h1 {
+  font-size: 28px;
+  font-weight: 800;
+  color: #4a6df7;
+  margin-bottom: 25px;
+}
+
+.login-box input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 14px;
+  margin-bottom: 14px;
+  border: 1px solid #d8d8d8;
+  border-radius: 8px;
+  background: #fafafa;
+  font-size: 14px;
+  outline: none;
+  transition: 0.2s;
+  pointer-events: auto;
+}
+.login-box input:focus {
+  border-color: #4a6df7;
+  background: #fff;
+}
+
+.login-box button {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px;
+  background: #4a6df7;
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+.login-box button:hover {
+  background: #3b58e0;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(74, 109, 247, 0.25);
+}
+
+.login-box p {
+  margin-top: 18px;
+  font-size: 14px;
+  color: #555;
+}
+.login-box p span {
+  color: #4a6df7;
+  font-weight: 600;
+  cursor: pointer;
+}
+.login-box p span:hover {
+  text-decoration: underline;
+}
+
+.login-page {
+  position: relative;
+  z-index: 9999; 
+}
+
+.login-box input,
+.login-box button {
+  pointer-events: auto !important;
+  z-index: 10000; 
+}
+
+
+
+/* -------------------------------
+   그룹 생성 / 참여 탭
+-------------------------------- */
+#tab-create input, #tab-join input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+
+#tab-create button, #tab-join button {
+  width: 100%;
+  background: #4a6df7;
+  color: white;
+  font-weight: 600;
+  border: none;
+  border-radius: 8px;
+  padding: 10px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+#tab-create button:hover, #tab-join button:hover {
+  background: #3e59d4;
+}
+
+/* 그룹 생성 입력칸과 버튼 길이 맞춤 */
+#tab-create input,
+#tab-create button {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* 그룹 참여 입력창과 버튼 길이 통일 */
+#tab-join input,
+#tab-join button {
+  width: 100%;
+  box-sizing: border-box;
+  display: block;
+}
+
+/* 버튼은 입력창 바로 아래에 간격 일정하게 */
+#tab-join button {
+  margin-top: 10px;
+}
+
+/* 모달 스타일 확장 (공용 + 초대코드 + 로그인용) */
+.modal.active {
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+}
+#inviteModal, #loginModal {
+  width: 360px;
+  text-align: center;
+}
+#loginModal input {
+  width: 100%;
+  margin-bottom: 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  padding: 10px;
+}
+
+/* 그룹 박스 스타일 */
+.group-box {
+  background: #f4f6ff;
+  border: 1px solid #d5ddff;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+.group-box:hover {
+  background: #e2e8ff;
+  transform: translateY(-2px);
+}
+
+/* 활성 탭 강조 */
+.tab-btn.active {
+  background: #4a6df7;
+  color: #fff;
+}
+
+.copy-btn {
+  margin-top: 15px;
+  background: #4a6df7;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 20px;
+  cursor: pointer;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.copy-btn:hover {
+  background: #3e59d4;
+  transform: translateY(-2px);
+}
+
+/* 그룹 관리 탭 스크롤 가능하게 */
+#tab-manage {
+  max-height: 400px; 
+  overflow-y: auto;
+  padding-right: 6px; 
+}
+
+/* 스크롤 디자인 살짝 개선 */
+#tab-manage::-webkit-scrollbar {
+  width: 6px;
+}
+
+#tab-manage::-webkit-scrollbar-thumb {
+  background-color: #c1c1c1;
+  border-radius: 3px;
+}
+
+#tab-manage::-webkit-scrollbar-thumb:hover {
+  background-color: #999;
+}
+
+.circle-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.group-list-container {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.sidebar-section {
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+  padding: 15px;
+}
+
+.sidebar-section h3 {
+  font-weight: 600;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.circle-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+}
+
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.task {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 10px;
+  padding: 8px 12px;
+  margin: 6px 0;
+  font-size: 14px;
+  color: #333;
+}
+
+.task input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid #b5b5b5;
+  border-radius: 50%;
+  cursor: pointer;
+  position: relative;
+  transition: all 0.2s ease;
+}
+
+.task input[type="checkbox"]:checked {
+  border-color: #4a6df7;
+  background-color: #4a6df7;
+}
+
+.task span {
+  flex: 1;
+  outline: none;
+}
+
+
+.task:hover {
+  transform: translateX(3px);
+}
+
+.add-btn {
+  margin-top: 10px;
+  background: #4a6df7;
+  color: #fff;
+  font-weight: 600;
+  padding: 8px 0;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+}
+
+.add-btn:hover {
+  background: #3f5fe0;
+}
+
+.new-task-input {
+  width: 100%;
+  padding: 8px 10px;
+  margin-top: 6px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 13px;
+  box-sizing: border-box;
+  outline: none;
+}
+
+.new-task-input:focus {
+  border-color: #4a6df7;
+  box-shadow: 0 0 3px rgba(74, 109, 247, 0.4);
+}
+
+/* 그룹 박스 내부 헤더: 그룹명 + 삭제 버튼 정렬 */
+.group-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+/* 그룹 이름 스타일 */
+.group-header strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: #333;
+}
+
+/* 그룹 삭제 버튼 (오른쪽 끝) */
+.del-btn {
+  background: #ff7070;
+  border: none;
+  border-radius: 8px;
+  color: #fff;
+  font-weight: 600;
+  font-size: 12px;
+  padding: 5px 10px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.del-btn:hover {
+  background: #e74c3c;
+  transform: scale(1.07);
+}
+
+/* 그룹 박스 hover 효과 통일 */
+.group-box {
+  background: #f4f6ff;
+  border: 1px solid #d5ddff;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  transition: 0.2s ease;
+}
+
+.group-box:hover {
+  background: #e8ecff;
+  transform: translateY(-2px);
+}
+
+/* ------------------------------------------------------ */
+/* 그룹 섹션 (팀장용, 오늘의 할일과 동일한 디자인 적용) */
+/* ------------------------------------------------------ */
+.sidebar-section,
+.group-section {
+  background: #fff;
+  border-radius: 20px;
+  padding: 15px 18px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+}
+
+/* 그룹과 개인 할일의 추가 버튼 디자인 통일 */
+.add-btn {
+  background: #4a6df7;
+  color: #fff;
+  border: none;
+  padding: 8px 10px;
+  border-radius: 8px;
+  width: 100%;
+  cursor: pointer;
+  margin-top: 6px;
+  font-size: 14px;
+  transition: background 0.2s;
+}
+.add-btn:hover {
+  background: #3d5fe3;
+}
+
+#schedule-list {
+  margin-top: 15px;
+  margin-bottom: 15px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.schedule-item {
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  border-radius: 6px;
+  background-color: #f5f5f5;
+  margin-bottom: 8px;
+  font-size: 14px;
+}
+
+.schedule-item-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: 10px;
+}
+
+.schedule-item-desc {
+  flex-grow: 1;
+  color: #333;
+}
+
+.delete-schedule-btn {
+  background: none;
+  border: none;
+  color: #aaa;
+  font-size: 18px;
+  cursor: pointer;
+  padding: 0 5px;
+}
+
+.delete-schedule-btn:hover {
+  color: #ff0000;
+}
